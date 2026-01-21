@@ -1,4 +1,4 @@
-from sqlalchemy import Sequence
+from sqlalchemy import Sequence, func, text
 
 import sqlalchemy
 
@@ -167,4 +167,18 @@ query.filter(or_(User.name == 'ed', User.name == 'wendy'))
 query.filter(User.name.match('wendy'))
 
 query = session.query(User).filter(User.name.like("%ed")).order_by(User.id)
+print("Printing ALL")
 print(query.all())
+
+print(query.first())
+
+for user in session.query(User).filter(text("id<224")).order_by(text("id")).all():
+    print(user.name)
+
+stmt = text("SELECT name, id FROM users where name=:name")
+stmt = stmt.columns(User.name, User.id)
+print(session.query(User.id, User.name).from_statement(stmt).params(name="ed").all())
+
+print(session.query(func.count(User.name), User.name).group_by(User.name).all())
+
+#---- Building Relationship --------
